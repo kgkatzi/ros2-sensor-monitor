@@ -1,7 +1,9 @@
 #include <memory>
 
 #include "rclcpp/rclcpp.hpp"
-#include "std_msgs/msg/float64.hpp"
+#include "sensor_monitor_interfaces/msg/measurement.hpp"
+
+using sensor_monitor_interfaces::msg::Measurement;
 
 class MonitorNode : public rclcpp::Node
 {
@@ -9,29 +11,31 @@ public:
   MonitorNode()
   : Node("monitor_node")
   {
-    subscription_ = this->create_subscription<std_msgs::msg::Float64>(
-      "temperature", 10,
-      [this](const std_msgs::msg::Float64 & msg) { on_temperature(msg.data); });
+    threshold_ = this->declare_parameter<double>("threshold", 30.0);
 
-    RCLCPP_INFO(
-      this->get_logger(), "monitor_node started, threshold = %.1f C", kThreshold);
+    subscription_ = this->create_subscription<Measurement>(
+      "temperature", 10,
+      [this](const Measurement & msg) { on_measurement(msg); });
+
+    RCLCPP_INFO(this->get_logger(), "monitor_node started, threshold = %.1f", threshold_);
   }
 
 private:
-  static constexpr double kThreshold = 30.0;
-
-  void on_temperature(double value)
+  void on_measurement(const Measurement & msg)
   {
-    if (value > kThreshold) {
+    if (msg.value > threshold_) {
       RCLCPP_WARN(
-        this->get_logger(), "Temperature too high: %.2f C (threshold %.1f C)",
-        value, kThreshold);
+        this->get_logger(), "%s too high: %.2f %s (threshold %.1f)",
+        msg.sensor_id.c_str(), msg.value, msg.unit.c_str(), threshold_);
     } else {
-      RCLCPP_INFO(this->get_logger(), "Temperature OK: %.2f C", value);
+      RCLCPP_INFO(
+        this->get_logger(), "%s OK: %.2f %s",
+        msg.sensor_id.c_str(), msg.value, msg.unit.c_str());
     }
   }
 
-  rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr subscription_;
+  double threshold_;
+  rclcpp::Subscription<Measurement>::SharedPtr subscription_;
 };
 
 int main(int argc, char ** argv)

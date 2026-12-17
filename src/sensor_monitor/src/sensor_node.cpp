@@ -1,13 +1,16 @@
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <memory>
 #include <random>
+#include <stdexcept>
+#include <string>
 
 #include "rclcpp/rclcpp.hpp"
-#include "std_msgs/msg/float64.hpp"
+#include "sensor_monitor_interfaces/msg/measurement.hpp"
 
-using namespace std::chrono_literals;
+using sensor_monitor_interfaces::msg::Measurement;
 
 class SensorNode : public rclcpp::Node
 {
@@ -15,33 +18,53 @@ public:
   SensorNode()
   : Node("sensor_node"),
     generator_(std::random_device{}()),
-    noise_(0.0, 0.5),
     count_(0)
   {
-    publisher_ = this->create_publisher<std_msgs::msg::Float64>("temperature", 10);
+    sensor_id_ = this->declare_parameter<std::string>("sensor_id", "temp_1");
+    const double rate_hz = this->declare_parameter<double>("publish_rate_hz", 1.0);
+    // Αυτά τα parameters διαβάζονται σε κάθε tick, άρα αλλάζουν ζωντανά με `ros2 param set`.
+    this->declare_parameter<double>("base_value", 28.0);
+    this->declare_parameter<double>("amplitude", 5.0);
+    this->declare_parameter<double>("noise_stddev", 0.5);
 
-    timer_ = this->create_wall_timer(1s, [this]() { publish_measurement(); });
+    if (rate_hz <= 0.0) {
+      throw std::invalid_argument("publish_rate_hz must be > 0");
+    }
 
-    RCLCPP_INFO(this->get_logger(), "sensor_node started, publishing on /temperature at 1 Hz");
+    publisher_ = this->create_publisher<Measurement>("temperature", 10);
+
+    const auto period = std::chrono::duration_cast<std::chrono::nanoseconds>(
+      std::chrono::duration<double>(1.0 / rate_hz));
+    timer_ = this->create_wall_timer(period, [this]() { publish_measurement(); });
+
+    RCLCPP_INFO(
+      this->get_logger(), "sensor_node '%s' started, %.2f Hz", sensor_id_.c_str(), rate_hz);
   }
 
 private:
   void publish_measurement()
   {
-    // Προσομοίωση: βάση 28 C, ταλάντωση ±5 C, θόρυβος 0.5 C.
-    // Το εύρος (~23-33 C) περνά περιοδικά το όριο των 30 C.
-    std_msgs::msg::Float64 msg;
-    msg.data = 28.0 + 5.0 * std::sin(0.2 * static_cast<double>(count_)) + noise_(generator_);
+    const double base = this->get_parameter("base_value").as_double();
+    const double amplitude = this->get_parameter("amplitude").as_double();
+    // Η normal_distribution απαιτεί stddev > 0.
+    const double stddev = std::max(this->get_parameter("noise_stddev").as_double(), 1e-9);
+    std::normal_distribution<double> noise(0.0, stddev);
+
+    Measurement msg;
+    msg.header.stamp = this->now();
+    msg.sensor_id = sensor_id_;
+    msg.value = base + amplitude * std::sin(0.2 * static_cast<double>(count_)) + noise(generator_);
+    msg.unit = "C";
     ++count_;
 
     publisher_->publish(msg);
-    RCLCPP_INFO(this->get_logger(), "Published temperature: %.2f C", msg.data);
+    RCLCPP_INFO(this->get_logger(), "Published %s: %.2f %s", sensor_id_.c_str(), msg.value, msg.unit.c_str());
   }
 
-  rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr publisher_;
+  std::string sensor_id_;
+  rclcpp::Publisher<Measurement>::SharedPtr publisher_;
   rclcpp::TimerBase::SharedPtr timer_;
   std::mt19937 generator_;
-  std::normal_distribution<double> noise_;
   std::uint64_t count_;
 };
 

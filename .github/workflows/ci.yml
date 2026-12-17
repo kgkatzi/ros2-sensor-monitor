@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t ros2-sensor-monitor:humble .
+
+      - name: Build and test the workspace
+        run: |
+          docker run --rm --user root -v "$PWD":/ws ros2-sensor-monitor:humble bash -c "
+            source /opt/ros/humble/setup.bash &&
+            colcon build --event-handlers console_direct+ &&
+            colcon test --event-handlers console_direct+ &&
+            colcon test-result --verbose"

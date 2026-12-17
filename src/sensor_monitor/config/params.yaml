@@ -1,0 +1,18 @@
+sensor_node:
+  ros__parameters:
+    sensor_id: temp_1
+    publish_rate_hz: 1.0
+    base_value: 28.0
+    amplitude: 5.0
+    noise_stddev: 0.5
+
+monitor_node:
+  ros__parameters:
+    threshold: 30.0
+
+supervisor_node:
+  ros__parameters:
+    warn_threshold: 30.0
+    fault_threshold: 35.0
+    fault_count: 3
+    warning_speed_scale: 0.5

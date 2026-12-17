@@ -10,20 +10,32 @@ endif()
 
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
-find_package(std_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(sensor_monitor_interfaces REQUIRED)
 
 add_executable(sensor_node src/sensor_node.cpp)
-ament_target_dependencies(sensor_node rclcpp std_msgs)
+ament_target_dependencies(sensor_node rclcpp sensor_monitor_interfaces)
 
 add_executable(monitor_node src/monitor_node.cpp)
-ament_target_dependencies(monitor_node rclcpp std_msgs)
+ament_target_dependencies(monitor_node rclcpp sensor_monitor_interfaces)
+
+add_executable(supervisor_node src/supervisor_node.cpp)
+ament_target_dependencies(supervisor_node rclcpp geometry_msgs sensor_monitor_interfaces)
+target_include_directories(supervisor_node PRIVATE include)
 
 install(TARGETS
   sensor_node
   monitor_node
+  supervisor_node
   DESTINATION lib/${PROJECT_NAME})
 
-install(DIRECTORY launch
+install(DIRECTORY launch config
   DESTINATION share/${PROJECT_NAME})
+
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_safety_logic test/test_safety_logic.cpp)
+  target_include_directories(test_safety_logic PRIVATE include)
+endif()
 
 ament_package()

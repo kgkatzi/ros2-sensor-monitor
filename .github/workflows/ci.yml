@@ -11,8 +11,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build Docker image
-        run: docker build -t ros2-sensor-monitor:humble .
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image (with layer cache)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          tags: ros2-sensor-monitor:humble
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       - name: Build and test the workspace
         run: |

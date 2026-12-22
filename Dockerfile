@@ -9,6 +9,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         cmake \
         python3-colcon-common-extensions \
         ros-humble-ament-cmake-gtest \
+        ros-humble-ros-gz-sim \
+        ros-humble-ros-gz-bridge \
+        ros-humble-xacro \
+        ros-humble-robot-state-publisher \
+        ros-humble-teleop-twist-keyboard \
+        ros-humble-tf2-tools \
+        liburdfdom-tools \
+        graphviz \
+        libgl1-mesa-dri \
+        mesa-utils \
     && rm -rf /var/lib/apt/lists/*
     
 RUN groupadd --gid ${GID} ${USERNAME} \

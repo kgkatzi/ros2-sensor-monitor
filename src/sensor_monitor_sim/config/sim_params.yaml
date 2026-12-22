@@ -1,0 +1,22 @@
+thermal_node:
+  ros__parameters:
+    sensor_id: motor_temp
+    ambient_temp: 25.0
+    heat_gain: 2.4
+    cooling_coeff: 0.1
+    max_linear_speed: 0.5
+    max_angular_speed: 1.0
+    publish_rate_hz: 5.0
+
+monitor_node:
+  ros__parameters:
+    threshold: 30.0
+
+supervisor_node:
+  ros__parameters:
+    warn_threshold: 30.0
+    fault_threshold: 35.0
+    fault_count: 5
+    warning_speed_scale: 0.5
+    cmd_timeout_s: 0.5
+    cmd_publish_rate_hz: 20.0

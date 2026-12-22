@@ -22,7 +22,7 @@ public:
   {
     sensor_id_ = this->declare_parameter<std::string>("sensor_id", "temp_1");
     const double rate_hz = this->declare_parameter<double>("publish_rate_hz", 1.0);
-    // Αυτά τα parameters διαβάζονται σε κάθε tick, άρα αλλάζουν ζωντανά με `ros2 param set`.
+
     this->declare_parameter<double>("base_value", 28.0);
     this->declare_parameter<double>("amplitude", 5.0);
     this->declare_parameter<double>("noise_stddev", 0.5);
@@ -46,7 +46,7 @@ private:
   {
     const double base = this->get_parameter("base_value").as_double();
     const double amplitude = this->get_parameter("amplitude").as_double();
-    // Η normal_distribution απαιτεί stddev > 0.
+
     const double stddev = std::max(this->get_parameter("noise_stddev").as_double(), 1e-9);
     std::normal_distribution<double> noise(0.0, stddev);
 

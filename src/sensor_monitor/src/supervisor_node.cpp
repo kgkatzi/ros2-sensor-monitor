@@ -1,3 +1,4 @@
+#include <chrono>
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
@@ -27,6 +28,8 @@ public:
     const int fault_count =
       static_cast<int>(this->declare_parameter<std::int64_t>("fault_count", 3));
     warning_speed_scale_ = this->declare_parameter<double>("warning_speed_scale", 0.5);
+    cmd_timeout_s_ = this->declare_parameter<double>("cmd_timeout_s", 0.5);
+    const double rate_hz = this->declare_parameter<double>("cmd_publish_rate_hz", 20.0);
 
     if (fault <= warn) {
       throw std::invalid_argument("fault_threshold must be greater than warn_threshold");
@@ -34,17 +37,30 @@ public:
     if (fault_count < 1) {
       throw std::invalid_argument("fault_count must be >= 1");
     }
+    if (cmd_timeout_s_ <= 0.0 || rate_hz <= 0.0) {
+      throw std::invalid_argument("cmd_timeout_s and cmd_publish_rate_hz must be > 0");
+    }
     logic_ = sensor_monitor::SafetyLogic(warn, fault, fault_count);
 
-    // Latched topic: όποιος κάνει subscribe αργότερα παίρνει αμέσως την τελευταία κατάσταση.
+
     state_pub_ = this->create_publisher<SafetyState>(
       "safety_state", rclcpp::QoS(1).reliable().transient_local());
     cmd_pub_ = this->create_publisher<Twist>("cmd_vel", 10);
 
     measurement_sub_ = this->create_subscription<Measurement>(
       "temperature", 10, [this](const Measurement & msg) {on_measurement(msg);});
-    cmd_sub_ = this->create_subscription<Twist>(
-      "cmd_vel_raw", 10, [this](const Twist & msg) {cmd_pub_->publish(filter(msg));});
+
+
+      cmd_sub_ = this->create_subscription<Twist>(
+      "cmd_vel_raw", 10, [this](const Twist & msg) {
+        last_cmd_ = msg;
+        last_cmd_time_ = this->now();
+        have_cmd_ = true;
+      });
+
+    const auto period = std::chrono::duration_cast<std::chrono::nanoseconds>(
+      std::chrono::duration<double>(1.0 / rate_hz));
+    cmd_timer_ = this->create_wall_timer(period, [this]() {publish_command();});
 
     reset_srv_ = this->create_service<ResetFault>(
       "reset_fault",
@@ -53,11 +69,20 @@ public:
 
     publish_state("supervisor started");
     RCLCPP_INFO(
-      this->get_logger(), "supervisor_node started: warn=%.1f fault=%.1f (x%d)",
-      warn, fault, fault_count);
+      this->get_logger(),
+      "supervisor_node started: warn=%.1f fault=%.1f (x%d), cmd timeout=%.2f s",
+      warn, fault, fault_count, cmd_timeout_s_);
   }
 
 private:
+
+  void publish_command()
+  {
+    const bool fresh =
+      have_cmd_ && (this->now() - last_cmd_time_).seconds() <= cmd_timeout_s_;
+    cmd_pub_->publish(fresh ? filter(last_cmd_) : Twist());
+  }
+
   void on_measurement(const Measurement & msg)
   {
     const State before = logic_.state();
@@ -74,7 +99,7 @@ private:
     publish_state(reason);
 
     if (after == State::kFault) {
-      cmd_pub_->publish(Twist());  // άμεση εντολή μηδενικής ταχύτητας
+      cmd_pub_->publish(Twist()); 
     }
   }
 
@@ -96,7 +121,7 @@ private:
 
   Twist filter(const Twist & in) const
   {
-    Twist out;  // τα ROS messages αρχικοποιούνται με μηδενικά
+    Twist out;  
     switch (logic_.state()) {
       case State::kOk:
         out = in;
@@ -107,7 +132,7 @@ private:
         out.angular.z *= warning_speed_scale_;
         break;
       case State::kFault:
-        break;  // μηδενική κίνηση
+        break;  
     }
     return out;
   }
@@ -123,11 +148,17 @@ private:
 
   sensor_monitor::SafetyLogic logic_;
   double warning_speed_scale_{0.5};
+  double cmd_timeout_s_{0.5};
+
+  Twist last_cmd_;
+  bool have_cmd_{false};
+  rclcpp::Time last_cmd_time_{0, 0, RCL_ROS_TIME};
 
   rclcpp::Publisher<SafetyState>::SharedPtr state_pub_;
   rclcpp::Publisher<Twist>::SharedPtr cmd_pub_;
   rclcpp::Subscription<Measurement>::SharedPtr measurement_sub_;
   rclcpp::Subscription<Twist>::SharedPtr cmd_sub_;
+  rclcpp::TimerBase::SharedPtr cmd_timer_;
   rclcpp::Service<ResetFault>::SharedPtr reset_srv_;
 };
 

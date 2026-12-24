@@ -15,6 +15,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ros-humble-robot-state-publisher \
         ros-humble-teleop-twist-keyboard \
         ros-humble-tf2-tools \
+        ros-humble-navigation2 \
+        ros-humble-nav2-bringup \
+        ros-humble-slam-toolbox \
+        ros-humble-rviz2 \
         liburdfdom-tools \
         graphviz \
         libgl1-mesa-dri \

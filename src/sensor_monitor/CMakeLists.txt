@@ -10,8 +10,10 @@ endif()
 
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rclcpp_action REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
+find_package(nav2_msgs REQUIRED)
 find_package(sensor_monitor_interfaces REQUIRED)
 
 add_executable(sensor_node src/sensor_node.cpp)
@@ -28,11 +30,15 @@ add_executable(thermal_node src/thermal_node.cpp)
 ament_target_dependencies(thermal_node rclcpp nav_msgs sensor_monitor_interfaces)
 target_include_directories(thermal_node PRIVATE include)
 
+add_executable(patrol_node src/patrol_node.cpp)
+ament_target_dependencies(patrol_node rclcpp rclcpp_action nav2_msgs)
+
 install(TARGETS
   sensor_node
   monitor_node
   supervisor_node
   thermal_node
+  patrol_node
   DESTINATION lib/${PROJECT_NAME})
 
 install(DIRECTORY launch config

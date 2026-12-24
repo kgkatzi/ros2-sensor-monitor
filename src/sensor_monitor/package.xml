@@ -2,7 +2,7 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>sensor_monitor</name>
-  <version>0.3.0</version>
+  <version>0.4.0</version>
   <description>Simulated sensor, thermal model, monitor and safety supervisor</description>
   <maintainer email="konstandinak48@gmail.com">KONSTANTINA</maintainer>
   <license>Apache-2.0</license>
@@ -12,6 +12,8 @@
   <depend>rclcpp</depend>
   <depend>geometry_msgs</depend>
   <depend>nav_msgs</depend>
+  <depend>nav2_msgs</depend>
+  <depend>rclcpp_action</depend>
   <depend>sensor_monitor_interfaces</depend>
 
   <exec_depend>ros2launch</exec_depend>

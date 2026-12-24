@@ -6,6 +6,7 @@ from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
@@ -18,14 +19,20 @@ def generate_launch_description():
         launch_arguments={'headless': LaunchConfiguration('headless')}.items(),
     )
 
+    heat_gain = {'heat_gain': ParameterValue(LaunchConfiguration('heat_gain'), value_type=float)}
+
     return LaunchDescription([
         DeclareLaunchArgument('headless', default_value='false'),
+        DeclareLaunchArgument(
+            'raw_cmd_topic', default_value='cmd_vel_raw',
+            description='Topic from which the supervisor receives velocity commands (Nav2: cmd_vel)'),
+        DeclareLaunchArgument('heat_gain', default_value='2.4'),
         simulation,
         Node(
             package='sensor_monitor',
             executable='thermal_node',
             name='thermal_node',
-            parameters=[params, use_sim_time],
+            parameters=[params, use_sim_time, heat_gain],
             output='screen',
         ),
         Node(
@@ -40,6 +47,7 @@ def generate_launch_description():
             executable='supervisor_node',
             name='supervisor_node',
             parameters=[params, use_sim_time],
+            remappings=[('cmd_vel_raw', LaunchConfiguration('raw_cmd_topic'))],
             output='screen',
         ),
     ])

@@ -45,7 +45,7 @@ public:
 
     state_pub_ = this->create_publisher<SafetyState>(
       "safety_state", rclcpp::QoS(1).reliable().transient_local());
-    cmd_pub_ = this->create_publisher<Twist>("cmd_vel", 10);
+    cmd_pub_ = this->create_publisher<Twist>("cmd_vel_safe", 10);
 
     measurement_sub_ = this->create_subscription<Measurement>(
       "temperature", 10, [this](const Measurement & msg) {on_measurement(msg);});

@@ -14,8 +14,9 @@ def launch_setup(context, *args, **kwargs):
     world = os.path.join(share, 'worlds', 'arena.sdf')
     urdf = os.path.join(share, 'urdf', 'robot.urdf.xacro')
 
+
     headless = LaunchConfiguration('headless').perform(context).lower() == 'true'
-    gz_args = f'-r -s {world}' if headless else f'-r {world}'
+    gz_args = f'-r -s --headless-rendering {world}' if headless else f'-r {world}'
 
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -39,16 +40,17 @@ def launch_setup(context, *args, **kwargs):
         output='screen',
     )
 
-  
+    # [ : Gazebo -> ROS,  ] : ROS -> Gazebo
     bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
         arguments=[
             '/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock',
-            '/cmd_vel@geometry_msgs/msg/Twist]ignition.msgs.Twist',
+            '/cmd_vel_safe@geometry_msgs/msg/Twist]ignition.msgs.Twist',
             '/odom@nav_msgs/msg/Odometry[ignition.msgs.Odometry',
             '/tf@tf2_msgs/msg/TFMessage[ignition.msgs.Pose_V',
             '/joint_states@sensor_msgs/msg/JointState[ignition.msgs.Model',
+            '/scan@sensor_msgs/msg/LaserScan[ignition.msgs.LaserScan',
         ],
         parameters=[{'use_sim_time': True}],
         output='screen',
@@ -60,6 +62,6 @@ def launch_setup(context, *args, **kwargs):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('headless', default_value='false',
-                              description='true: run Gazebo server only (no GUI)'),
+                              description='true: Gazebo server only (no GUI)'),
         OpaqueFunction(function=launch_setup),
     ])

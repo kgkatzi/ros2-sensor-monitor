@@ -51,6 +51,7 @@ def launch_setup(context, *args, **kwargs):
             '/tf@tf2_msgs/msg/TFMessage[ignition.msgs.Pose_V',
             '/joint_states@sensor_msgs/msg/JointState[ignition.msgs.Model',
             '/scan@sensor_msgs/msg/LaserScan[ignition.msgs.LaserScan',
+            '/camera/image_raw@sensor_msgs/msg/Image[ignition.msgs.Image',
         ],
         parameters=[{'use_sim_time': True}],
         output='screen',

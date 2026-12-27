@@ -8,6 +8,7 @@ find_package(std_msgs REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/Measurement.msg"
   "msg/SafetyState.msg"
+  "msg/Detection.msg"
   "srv/ResetFault.srv"
   DEPENDENCIES std_msgs
 )

@@ -1,6 +1,12 @@
 <?xml version="1.0"?>
 <sdf version="1.8">
+
   <world name="arena">
+
+    <scene>
+      <ambient>0.5 0.5 0.5 1</ambient>
+      <background>0.6 0.6 0.6 1</background>
+    </scene>
 
     <physics name="1ms" type="ignored">
       <max_step_size>0.001</max_step_size>
@@ -26,14 +32,68 @@
       <direction>-0.5 0.1 -0.9</direction>
     </light>
 
+    <!-- Blue target cube -->
+    <model name="target_cube">
+      <static>true</static>
+      <pose>-2.5 -1.5 0.15 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.3 0.3 0.3</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>0.3 0.3 0.3</size></box>
+          </geometry>
+          <material>
+            <ambient>0.1 0.2 0.9 1</ambient>
+            <diffuse>0.1 0.2 0.9 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Red distractor cube -->
+    <model name="distractor_cube">
+      <static>true</static>
+      <pose>2.0 0.8 0.15 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.3 0.3 0.3</size></box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box><size>0.3 0.3 0.3</size></box>
+          </geometry>
+          <material>
+            <ambient>0.9 0.1 0.1 1</ambient>
+            <diffuse>0.9 0.1 0.1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
     <model name="ground_plane">
       <static>true</static>
       <link name="link">
         <collision name="collision">
-          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
         </collision>
         <visual name="visual">
-          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
           <material>
             <ambient>0.8 0.8 0.8 1</ambient>
             <diffuse>0.8 0.8 0.8 1</diffuse>
@@ -51,7 +111,10 @@
         </collision>
         <visual name="visual">
           <geometry><box><size>12.2 0.2 0.5</size></box></geometry>
-          <material><ambient>0.6 0.3 0.2 1</ambient><diffuse>0.6 0.3 0.2 1</diffuse></material>
+          <material>
+            <ambient>0.6 0.3 0.2 1</ambient>
+            <diffuse>0.6 0.3 0.2 1</diffuse>
+          </material>
         </visual>
       </link>
     </model>
@@ -65,7 +128,10 @@
         </collision>
         <visual name="visual">
           <geometry><box><size>12.2 0.2 0.5</size></box></geometry>
-          <material><ambient>0.6 0.3 0.2 1</ambient><diffuse>0.6 0.3 0.2 1</diffuse></material>
+          <material>
+            <ambient>0.6 0.3 0.2 1</ambient>
+            <diffuse>0.6 0.3 0.2 1</diffuse>
+          </material>
         </visual>
       </link>
     </model>
@@ -79,7 +145,10 @@
         </collision>
         <visual name="visual">
           <geometry><box><size>0.2 12.2 0.5</size></box></geometry>
-          <material><ambient>0.6 0.3 0.2 1</ambient><diffuse>0.6 0.3 0.2 1</diffuse></material>
+          <material>
+            <ambient>0.6 0.3 0.2 1</ambient>
+            <diffuse>0.6 0.3 0.2 1</diffuse>
+          </material>
         </visual>
       </link>
     </model>
@@ -93,7 +162,10 @@
         </collision>
         <visual name="visual">
           <geometry><box><size>0.2 12.2 0.5</size></box></geometry>
-          <material><ambient>0.6 0.3 0.2 1</ambient><diffuse>0.6 0.3 0.2 1</diffuse></material>
+          <material>
+            <ambient>0.6 0.3 0.2 1</ambient>
+            <diffuse>0.6 0.3 0.2 1</diffuse>
+          </material>
         </visual>
       </link>
     </model>
@@ -107,12 +179,15 @@
         </collision>
         <visual name="visual">
           <geometry><box><size>1 1 0.5</size></box></geometry>
-          <material><ambient>0.9 0.7 0.1 1</ambient><diffuse>0.9 0.7 0.1 1</diffuse></material>
+          <material>
+            <ambient>0.9 0.7 0.1 1</ambient>
+            <diffuse>0.9 0.7 0.1 1</diffuse>
+          </material>
         </visual>
       </link>
     </model>
 
-        <model name="pillar">
+    <model name="pillar">
       <static>true</static>
       <pose>-3 2 0.25 0 0 0</pose>
       <link name="link">
@@ -121,7 +196,10 @@
         </collision>
         <visual name="visual">
           <geometry><box><size>0.6 0.6 0.5</size></box></geometry>
-          <material><ambient>0.3 0.7 0.3 1</ambient><diffuse>0.3 0.7 0.3 1</diffuse></material>
+          <material>
+            <ambient>0.3 0.7 0.3 1</ambient>
+            <diffuse>0.3 0.7 0.3 1</diffuse>
+          </material>
         </visual>
       </link>
     </model>
@@ -135,7 +213,10 @@
         </collision>
         <visual name="visual">
           <geometry><box><size>1.2 0.4 0.5</size></box></geometry>
-          <material><ambient>0.7 0.3 0.7 1</ambient><diffuse>0.7 0.3 0.7 1</diffuse></material>
+          <material>
+            <ambient>0.7 0.3 0.7 1</ambient>
+            <diffuse>0.7 0.3 0.7 1</diffuse>
+          </material>
         </visual>
       </link>
     </model>

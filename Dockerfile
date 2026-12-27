@@ -19,6 +19,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ros-humble-nav2-bringup \
         ros-humble-slam-toolbox \
         ros-humble-rviz2 \
+        ros-humble-cv-bridge \
+        libopencv-dev \
+        ros-humble-rqt-image-view \
+        ros-humble-image-view \
         liburdfdom-tools \
         graphviz \
         libgl1-mesa-dri \

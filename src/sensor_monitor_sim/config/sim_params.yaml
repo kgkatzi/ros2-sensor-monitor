@@ -1,32 +1,21 @@
-thermal_node:
-  ros__parameters:
-    sensor_id: motor_temp
-    ambient_temp: 25.0
-    heat_gain: 2.4
-    cooling_coeff: 0.1
-    max_linear_speed: 0.5
-    max_angular_speed: 1.0
-    publish_rate_hz: 5.0
 
-monitor_node:
+vision_node:
   ros__parameters:
-    threshold: 30.0
+    hue_min: 100
+    hue_max: 130
+    sat_min: 120
+    val_min: 50
+    min_area_ratio: 0.0005
+    horizontal_fov_rad: 1.047
+    publish_debug: true
 
-supervisor_node:
+visual_servo_node:
   ros__parameters:
-    warn_threshold: 30.0
-    fault_threshold: 35.0
-    fault_count: 5
-    warning_speed_scale: 0.5
-    cmd_timeout_s: 0.5
-    cmd_publish_rate_hz: 20.0
-
-
-patrol_node:
-  ros__parameters:
-    waypoints: [4.0, -3.0, 0.0,
-                -4.0, -3.0, 3.14,
-                -4.0, 3.0, 0.0,
-                0.0, 0.0, 0.0]
-    loop: true
-    retry_delay_s: 5.0
+    enabled: true
+    target_area_ratio: 0.10
+    k_angular: 1.5
+    max_angular: 0.8
+    search_angular: 0.4
+    max_linear: 0.2
+    align_tolerance: 0.15
+    lost_limit: 15

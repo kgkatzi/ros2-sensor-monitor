@@ -2,7 +2,7 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>sensor_monitor_sim</name>
-  <version>0.3.0</version>
+  <version>0.4.0</version>
   <description>Gazebo Fortress simulation with lidar, SLAM and Nav2, guarded by the safety supervisor</description>
   <maintainer email="konstandinak48@gmail.com">KONSTANTINA</maintainer>
   <license>Apache-2.0</license>
@@ -19,7 +19,7 @@
   <exec_depend>nav2_bringup</exec_depend>
   <exec_depend>nav2_map_server</exec_depend>
   <exec_depend>rviz2</exec_depend>
-
+  <exec_depend>rclcpp_components</exec_depend>
   <export>
     <build_type>ament_cmake</build_type>
   </export>

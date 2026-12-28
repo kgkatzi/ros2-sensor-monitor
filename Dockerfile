@@ -4,6 +4,7 @@ ARG USERNAME=ros
 ARG UID=1000
 ARG GID=1000
 
+# Install development and ROS dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         cmake \
@@ -23,19 +24,28 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libopencv-dev \
         ros-humble-rqt-image-view \
         ros-humble-image-view \
+        ros-humble-diagnostic-updater \
+        ros-humble-launch-testing-ament-cmake \
+        ros-humble-launch-testing-ros \
+        ros-humble-rosbag2 \
+        ros-humble-rosbag2-storage-default-plugins \
+        ros-humble-ros2lifecycle \
         liburdfdom-tools \
         graphviz \
         libgl1-mesa-dri \
         mesa-utils \
     && rm -rf /var/lib/apt/lists/*
-    
+
+# Create development user
 RUN groupadd --gid ${GID} ${USERNAME} \
     && useradd --uid ${UID} --gid ${GID} --create-home --shell /bin/bash ${USERNAME}
 
+# Configure ROS environment
 RUN echo "source /opt/ros/humble/setup.bash" >> /home/${USERNAME}/.bashrc \
     && echo "[ -f /ws/install/setup.bash ] && source /ws/install/setup.bash" >> /home/${USERNAME}/.bashrc
 
 WORKDIR /ws
+
 RUN chown ${USERNAME}:${USERNAME} /ws
 
 USER ${USERNAME}

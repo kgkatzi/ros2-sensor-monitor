@@ -20,10 +20,13 @@ inline const char * to_string(State state)
 class SafetyLogic
 {
 public:
-  SafetyLogic(double warn_threshold = 30.0, double fault_threshold = 35.0, int fault_count = 3)
+  SafetyLogic(
+    double warn_threshold = 30.0, double fault_threshold = 35.0, int fault_count = 3,
+    double hysteresis = 1.0)
   : warn_threshold_(warn_threshold),
     fault_threshold_(fault_threshold),
-    fault_count_(fault_count)
+    fault_count_(fault_count),
+    hysteresis_(hysteresis)
   {
   }
 
@@ -44,11 +47,16 @@ public:
       state_ = State::kFault;
     } else if (value > warn_threshold_) {
       state_ = State::kWarning;
+    } else if (state_ == State::kWarning && value > warn_threshold_ - hysteresis_) {
+
     } else {
       state_ = State::kOk;
     }
     return state_;
   }
+
+
+  void force_fault() {state_ = State::kFault;}
 
   bool reset()
   {
@@ -66,6 +74,7 @@ private:
   double warn_threshold_;
   double fault_threshold_;
   int fault_count_;
+  double hysteresis_;
   State state_{State::kOk};
   int consecutive_fault_samples_{0};
   double last_value_{0.0};

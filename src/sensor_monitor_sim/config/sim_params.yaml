@@ -1,4 +1,3 @@
-
 vision_node:
   ros__parameters:
     hue_min: 100
@@ -19,3 +18,8 @@ visual_servo_node:
     max_linear: 0.2
     align_tolerance: 0.15
     lost_limit: 15
+
+supervisor_node:
+  ros__parameters:
+    sensor_timeout_s: 2.0
+    hysteresis: 1.0

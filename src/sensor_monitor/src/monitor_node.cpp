@@ -1,21 +1,25 @@
 #include <memory>
 
 #include "rclcpp/rclcpp.hpp"
+#include "rclcpp_components/register_node_macro.hpp"
 #include "sensor_monitor_interfaces/msg/measurement.hpp"
+
+namespace sensor_monitor
+{
 
 using sensor_monitor_interfaces::msg::Measurement;
 
 class MonitorNode : public rclcpp::Node
 {
 public:
-  MonitorNode()
-  : Node("monitor_node")
+  explicit MonitorNode(const rclcpp::NodeOptions & options)
+  : Node("monitor_node", options)
   {
     threshold_ = this->declare_parameter<double>("threshold", 30.0);
 
     subscription_ = this->create_subscription<Measurement>(
       "temperature", 10,
-      [this](const Measurement & msg) { on_measurement(msg); });
+      [this](const Measurement & msg) {on_measurement(msg);});
 
     RCLCPP_INFO(this->get_logger(), "monitor_node started, threshold = %.1f", threshold_);
   }
@@ -38,10 +42,6 @@ private:
   rclcpp::Subscription<Measurement>::SharedPtr subscription_;
 };
 
-int main(int argc, char ** argv)
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<MonitorNode>());
-  rclcpp::shutdown();
-  return 0;
-}
+}  // namespace sensor_monitor
+
+RCLCPP_COMPONENTS_REGISTER_NODE(sensor_monitor::MonitorNode)

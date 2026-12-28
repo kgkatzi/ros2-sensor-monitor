@@ -190,6 +190,39 @@ The supervisor also implements a command watchdog. If no new velocity command ar
 
 ---
 
+
+## Production features (phase 6)
+
+```mermaid
+stateDiagram-v2
+  [*] --> Unconfigured
+  Unconfigured --> Inactive: configure
+  Inactive --> Active: activate
+  Active --> Inactive: deactivate
+  Inactive --> Unconfigured: cleanup
+```
+
+- **Lifecycle**: `thermal_node` is a managed node. It publishes only when `Active`; an invalid
+  config makes `configure` fail instead of crashing the process.
+- **Components**: `thermal_node`, `monitor_node` and `supervisor_node` are composable nodes.
+  The same code runs as three processes or inside one container:
+  `ros2 launch sensor_monitor_sim safety_demo.launch.py compose:=true`
+- **Diagnostics**: the supervisor publishes `/diagnostics` (OK / WARN / ERROR).
+- **Sensor watchdog**: if `/temperature` stops for `sensor_timeout_s`, the supervisor goes to FAULT,
+  and the reset is refused until fresh data arrives.
+- **Hysteresis** between WARNING and OK removes state chatter near the threshold.
+- **rosbag2**: record a scenario and replay it without the simulator
+  (`ros2 bag play bags/overheat --topics /temperature /cmd_vel_raw`) to tune the supervisor.
+- **Tests**: 14 gtest unit tests (+ perception), and a `launch_testing` integration test that
+  starts the real supervisor and checks gating, latching, reset, sensor and command timeouts.
+
+## Known limitations
+
+- The sensor watchdog arms on the first measurement; a sensor that never publishes is only
+  reported as a WARN in diagnostics.
+- `rqt_image_view` can show corrupted images with software/mixed GPU rendering; use `image_view`.
+- Single-threaded executors: a long callback in one component delays the others in the same container.
+
 ## Technologies
 
 - C++17
